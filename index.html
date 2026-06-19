@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Library Loan System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 30px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #4c1d95;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle-en {
+            margin: 8px 0 0 0;
+            color: #6b7280;
+            font-style: italic;
+            font-size: 16px;
+        }
+
+        .problem-box {
+            background-color: #f5f3ff;
+            border-left: 5px solid #7c3aed;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 35px;
+        }
+
+        .problem-box h3 {
+            margin-top: 0;
+            color: #5b21b6;
+            font-size: 18px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 35px;
+        }
+
+        @media (max-width: 992px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .university-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .university-photo {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .registration-section {
+            background-color: #fafafa;
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+
+        .registration-section h3 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 18px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #ffffff;
+            color: #1e293b;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-submit { 
+            background-color: #7c3aed; 
+            color: #ffffff; 
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        .btn-submit:hover {
+            background-color: #6d28d9;
+        }
+
+        .btn-all { background-color: #64748b; color: #ffffff; }
+        .btn-all:hover { background-color: #475569; }
+
+        .btn-loaned { background-color: #ef4444; color: #ffffff; }
+        .btn-loaned:hover { background-color: #dc2626; }
+
+        .btn-available { background-color: #10b981; color: #ffffff; }
+        .btn-available:hover { background-color: #059669; }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        th { 
+            background-color: #1e293b; 
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        .badge {
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+        .badge.loaned { background-color: #fee2e2; color: #991b1b; }
+        .badge.available { background-color: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Control de Préstamos de Biblioteca</h1>
+        <p class="subtitle-en">Library Loan & Student Registry Dashboard</p>
+    </header>
+
+   
+
+    <div class="main-layout">
+        <div class="sidebar">
+            <div class="university-card">
+                <img src="foto1.jpg" alt="biblioteca universitaria" class="university-photo">
+                <img src="foto2.jpg" alt="ufpso" class="university-photo">
+                
+            </div>
+
+            <section class="registration-section">
+                <h3>Student & Book Registration</h3>
+                <form id="libraryForm" class="form-vertical">
+                    <div class="form-group">
+                        <label for="studentName">Student Name / Nombre:</label>
+                        <input type="text" id="studentName" placeholder="Ej. Michelle Andrade" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentCode">Student ID / Código:</label>
+                        <input type="text" id="studentCode" placeholder="Ej. 0192759" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentCareer">Career / Carrera:</label>
+                        <select id="studentCareer" required>
+                            <option value="" disabled selected>Seleccione una carrera...</option>
+                            <option value="Ingeniería de Sistemas">Ingeniería de Sistemas</option>
+                            <option value="Ingeniería Civil">Ingeniería Civil</option>
+                            <option value="Ingeniería Mecánica">Ingeniería Mecánica</option>
+                            <option value="Administración de Empresas">Administración de Empresas</option>
+                            <option value="Contaduría Pública">Contaduría Pública</option>
+                            <option value="Derecho">Derecho</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentEmail">Institutional Email / Correo:</label>
+                        <input type="email" id="studentEmail" placeholder="Ej. mdandrader@ufps.edu.co" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookTitle">Book Title / Título del Libro:</label>
+                        <input type="text" id="bookTitle" placeholder="Ej. Estructuras de Datos" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookStatus">Status / Estado:</label>
+                        <select id="bookStatus" required>
+                            <option value="Available">Available (Disponible en Sala)</option>
+                            <option value="Loaned">Loaned (Prestado a Casa)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-submit">Save Registration</button>
+                </form>
+            </section>
+        </div>
+
+        <div>
+            <div class="button-group">
+                <button class="btn btn-all" onclick="filterLibrary('all')">Show All Books</button>
+                <button class="btn btn-loaned" onclick="filterLibrary('Loaned')">Loaned Only</button>
+                <button class="btn btn-available" onclick="filterLibrary('Available')">Available Only</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Estudiante / Correo</th>
+                            <th>Carrera</th>
+                            <th>Libro Solicitado</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="libraryTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bookRecords = [
+        { id: "0192762", name: "Angie lorena cañizares vergel", email: "alcañizaresv@ufpso.edu.co", career: "Ingeniería de Sistemas", title: "Cálculo Integral de Thomas", status: "Loaned" },
+        { id: "0172628", name: "esteban manzano", email: "emanzano@ufpso.edu.co", career: "Derecho", title: "Clean Code - Robert Martin", status: "Available" },
+        { id: "0192568", name: "Santiago Ortega", email: "sortega@ufpso.edu.co", career: "Ingeniería Civil", title: "Sistemas Operativos Modernos", status: "Loaned" }
+    ];
+
+    let currentFilter = 'all';
+
+    function loadTable(recordList) {
+        const tableBody = document.getElementById("libraryTableBody");
+        tableBody.innerHTML = "";
+
+        recordList.forEach(record => {
+            const statusClass = record.status === "Loaned" ? "loaned" : "available";
+            const displayStatus = record.status === "Loaned" ? "PRESTADO" : "DISPONIBLE";
+
+            const row = `
+                <tr>
+                    <td><code>${record.id}</code></td>
+                    <td>
+                        <strong>${record.name}</strong><br>
+                        <span style="color: #64748b; font-size: 12px;">${record.email}</span>
+                    </td>
+                    <td>${record.career}</td>
+                    <td>${record.title}</td>
+                    <td><span class="badge ${statusClass}">${displayStatus}</span></td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    function filterLibrary(criteria) {
+        currentFilter = criteria;
+        if (criteria === 'all') {
+            loadTable(bookRecords);
+        } else {
+            const filtered = bookRecords.filter(record => record.status === criteria);
+            loadTable(filtered);
+        }
+    }
+
+    document.getElementById("libraryForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const nameInput = document.getElementById("studentName").value;
+        const codeInput = document.getElementById("studentCode").value;
+        const careerInput = document.getElementById("studentCareer").value;
+        const emailInput = document.getElementById("studentEmail").value;
+        const titleInput = document.getElementById("bookTitle").value;
+        const statusInput = document.getElementById("bookStatus").value;
+
+        const newRecord = {
+            id: codeInput,
+            name: nameInput,
+            email: emailInput,
+            career: careerInput,
+            title: titleInput,
+            status: statusInput
+        };
+
+        bookRecords.push(newRecord);
+        filterLibrary(currentFilter);
+        document.getElementById("libraryForm").reset();
+    });
+
+    window.onload = function() {
+        loadTable(bookRecords);
+    };
+</script>
+
+</body>
+</html>
